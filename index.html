@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Solar Partner CRM Prototype</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --text: #111214;
+      --muted: #6b6f76;
+      --border: #e3e6ea;
+      --accent: #1f6feb;
+      --accent-soft: rgba(31, 111, 235, 0.12);
+      --success: #1b8c4a;
+      --shadow: 0 12px 30px rgba(15, 20, 25, 0.08);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "SF Pro Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      padding: 40px 8vw 20px;
+    }
+
+    .title {
+      font-size: clamp(2rem, 4vw, 3.25rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .mode-toggle {
+      margin-top: 28px;
+      display: inline-flex;
+      gap: 8px;
+      background: var(--card);
+      border-radius: 999px;
+      padding: 6px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .mode-toggle button {
+      border: none;
+      background: transparent;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-toggle button.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    main {
+      padding: 0 8vw 80px;
+      display: grid;
+      gap: 28px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .stat {
+      font-size: 2rem;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .progress-bar {
+      background: #edf0f4;
+      border-radius: 999px;
+      height: 14px;
+      overflow: hidden;
+      margin: 16px 0 10px;
+    }
+
+    .progress {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #1f6feb, #62a0ff);
+      width: 0;
+      transition: width 0.3s ease;
+    }
+
+    .milestones {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      width: 100%;
+      background: #fff;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    button.primary:hover {
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .partner-select {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 320px;
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #eef3fa;
+      color: #1f6feb;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">Solar Partner CRM</div>
+    <div class="subtitle">Prototype partner program dashboard & admin console.</div>
+    <div class="mode-toggle" role="tablist" aria-label="Toggle mode">
+      <button id="modeAdmin" class="active" type="button">ADMIN</button>
+      <button id="modePartner" type="button">PARTNER</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="adminView" class="grid">
+      <div class="card">
+        <h3>Add partner</h3>
+        <div class="list">
+          <label for="partnerName">Partner name</label>
+          <input id="partnerName" type="text" placeholder="Bright Horizon Solar" />
+          <button class="primary" id="addPartner">Save partner</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Add purchase</h3>
+        <div class="list">
+          <label for="purchasePartner">Partner</label>
+          <select id="purchasePartner"></select>
+          <label for="purchaseDate">Date</label>
+          <input id="purchaseDate" type="date" />
+          <label for="purchaseQty">Quantity (panels)</label>
+          <input id="purchaseQty" type="number" min="1" value="10" />
+          <label for="purchaseWatt">Panel wattage</label>
+          <input id="purchaseWatt" type="number" min="200" value="400" />
+          <button class="primary" id="addPurchase">Save purchase</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Partner list</h3>
+        <div id="partnerList" class="list"></div>
+      </div>
+
+      <div class="card">
+        <h3>Data tools</h3>
+        <p class="muted">Export everything as JSON, or restore from a backup.</p>
+        <div class="actions">
+          <button class="secondary" id="exportData">Export JSON</button>
+          <label class="secondary" style="position: relative; overflow: hidden; cursor: pointer;">
+            Import JSON
+            <input id="importData" type="file" accept="application/json" style="position:absolute; inset:0; opacity:0; cursor:pointer;" />
+          </label>
+          <button class="secondary" id="seedData">Load sample data</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="partnerView" class="hidden">
+      <div class="partner-select">
+        <label for="partnerSelect">Select partner</label>
+        <select id="partnerSelect"></select>
+      </div>
+
+      <div id="partnerDashboard" class="grid"></div>
+    </section>
+  </main>
+
+  <script>
+    // ----- Data model helpers -----
+    const STORAGE_KEY = "solarPartnerCRM";
+
+    const defaultData = {
+      partners: [],
+      purchases: []
+    };
+
+    const milestoneTiers = [
+      { threshold: 0, price: 0.19, label: "Starter" },
+      { threshold: 400, price: 0.185, label: "Growth" },
+      { threshold: 700, price: 0.18, label: "Accelerate" },
+      { threshold: 1000, price: 0.175, label: "Elite" }
+    ];
+
+    /**
+     * Pure function: get tier based on total panels.
+     */
+    const getTier = (totalPanels) => {
+      return [...milestoneTiers].reverse().find((tier) => totalPanels >= tier.threshold);
+    };
+
+    /**
+     * Pure function: calculate total panels for a partner in the current year.
+     */
+    const getYearlyPanels = (purchases, partnerId) => {
+      const year = new Date().getFullYear();
+      return purchases
+        .filter((p) => p.partnerId === partnerId && new Date(p.date).getFullYear() === year)
+        .reduce((sum, purchase) => sum + purchase.qtyPanels, 0);
+    };
+
+    /**
+     * Pure function: compute milestone bonus for latest purchase.
+     * When crossing a milestone, retroactively apply new price to the first N panels.
+     * Bonus panels = (discount value / new price), using last purchase wattage.
+     */
+    const computeBonusPanels = ({ previousTotal, newTotal, purchaseQty, purchaseWatt }) => {
+      const milestones = [400, 700, 1000];
+      const crossed = milestones.find((m) => previousTotal < m && newTotal >= m);
+      if (!crossed) return 0;
+      const newTier = getTier(newTotal);
+      const oldTier = getTier(previousTotal);
+      if (!newTier || !oldTier) return 0;
+      const discountPerWatt = oldTier.price - newTier.price;
+      if (discountPerWatt <= 0) return 0;
+      const retroPanels = crossed;
+      const retroWattage = retroPanels * purchaseWatt;
+      const discountValue = retroWattage * discountPerWatt;
+      const bonusPanels = discountValue / (purchaseWatt * newTier.price);
+      return Math.floor(bonusPanels * 100) / 100;
+    };
+
+    /**
+     * Pure function: generate partner summary used across views.
+     */
+    const buildPartnerSummary = (partner, purchases) => {
+      const yearTotal = getYearlyPanels(purchases, partner.id);
+      const tier = getTier(yearTotal);
+      return {
+        id: partner.id,
+        name: partner.name,
+        totalPanels: yearTotal,
+        tier
+      };
+    };
+
+    // ----- Storage helpers -----
+    const loadData = () => {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...defaultData };
+      try {
+        return JSON.parse(raw);
+      } catch (err) {
+        console.error("Failed to parse stored data", err);
+        return { ...defaultData };
+      }
+    };
+
+    const saveData = (data) => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    };
+
+    // ----- UI Rendering -----
+    const adminView = document.getElementById("adminView");
+    const partnerView = document.getElementById("partnerView");
+    const partnerList = document.getElementById("partnerList");
+    const partnerSelect = document.getElementById("partnerSelect");
+    const purchasePartner = document.getElementById("purchasePartner");
+    const partnerDashboard = document.getElementById("partnerDashboard");
+
+    const renderPartnerOptions = (partners) => {
+      const options = partners
+        .map((partner) => `<option value="${partner.id}">${partner.name}</option>`)
+        .join("");
+      partnerSelect.innerHTML = options;
+      purchasePartner.innerHTML = options;
+    };
+
+    const renderPartnerList = (data) => {
+      if (!data.partners.length) {
+        partnerList.innerHTML = `<div class="empty">No partners yet. Add your first partner.</div>`;
+        return;
+      }
+      partnerList.innerHTML = data.partners
+        .map((partner) => {
+          const summary = buildPartnerSummary(partner, data.purchases);
+          return `
+            <div class="list-item">
+              <strong>${summary.name}</strong>
+              <span class="muted">Panels this year: ${summary.totalPanels}</span>
+              <span class="pill">${summary.tier.label} • $${summary.tier.price.toFixed(3)}/w</span>
+            </div>
+          `;
+        })
+        .join("");
+    };
+
+    const renderPartnerDashboard = (data) => {
+      if (!data.partners.length) {
+        partnerDashboard.innerHTML = `<div class="empty">Add partners in admin mode to view dashboards.</div>`;
+        return;
+      }
+      const partnerId = partnerSelect.value;
+      const partner = data.partners.find((p) => p.id === partnerId);
+      if (!partner) return;
+
+      const yearlyTotal = getYearlyPanels(data.purchases, partnerId);
+      const tier = getTier(yearlyTotal);
+      const progressMax = 1000;
+      const progressPct = Math.min((yearlyTotal / progressMax) * 100, 100);
+      const partnerPurchases = data.purchases
+        .filter((p) => p.partnerId === partnerId)
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+      const lastPurchase = partnerPurchases[partnerPurchases.length - 1];
+      const previousTotal = yearlyTotal - (lastPurchase ? lastPurchase.qtyPanels : 0);
+      const bonus = lastPurchase
+        ? computeBonusPanels({
+            previousTotal,
+            newTotal: yearlyTotal,
+            purchaseQty: lastPurchase.qtyPanels,
+            purchaseWatt: lastPurchase.panelWattage
+          })
+        : 0;
+
+      partnerDashboard.innerHTML = `
+        <div class="card">
+          <h3>Total panels (this year)</h3>
+          <div class="stat">${yearlyTotal}</div>
+          <div class="progress-bar"><div class="progress" style="width:${progressPct}%"></div></div>
+          <div class="milestones">
+            <span>400</span>
+            <span>700</span>
+            <span>1000</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Current tier pricing</h3>
+          <p class="muted">${tier.label} tier</p>
+          <div class="stat">$${tier.price.toFixed(3)}/w</div>
+          <span class="tag">Progress: ${yearlyTotal} panels</span>
+        </div>
+        <div class="card">
+          <h3>Newly earned bonus panels</h3>
+          <p class="muted">Calculated from the most recent purchase.</p>
+          <div class="stat">${bonus.toFixed(2)}</div>
+          <p class="muted">Bonus panels use ${lastPurchase ? lastPurchase.panelWattage : 0}W each.</p>
+        </div>
+        <div class="card">
+          <h3>Recent purchases</h3>
+          <div class="list">
+            ${partnerPurchases
+              .slice(-4)
+              .reverse()
+              .map(
+                (purchase) => `
+                <div class="list-item">
+                  <strong>${purchase.qtyPanels} panels</strong>
+                  <span class="muted">${new Date(purchase.date).toLocaleDateString()} • ${purchase.panelWattage}W</span>
+                </div>
+              `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+    };
+
+    const render = (data) => {
+      renderPartnerOptions(data.partners);
+      renderPartnerList(data);
+      renderPartnerDashboard(data);
+    };
+
+    // ----- Event handlers -----
+    const modeAdmin = document.getElementById("modeAdmin");
+    const modePartner = document.getElementById("modePartner");
+
+    modeAdmin.addEventListener("click", () => {
+      modeAdmin.classList.add("active");
+      modePartner.classList.remove("active");
+      adminView.classList.remove("hidden");
+      partnerView.classList.add("hidden");
+    });
+
+    modePartner.addEventListener("click", () => {
+      modePartner.classList.add("active");
+      modeAdmin.classList.remove("active");
+      adminView.classList.add("hidden");
+      partnerView.classList.remove("hidden");
+    });
+
+    document.getElementById("addPartner").addEventListener("click", () => {
+      const input = document.getElementById("partnerName");
+      const name = input.value.trim();
+      if (!name) return;
+      const data = loadData();
+      data.partners.push({ id: crypto.randomUUID(), name });
+      saveData(data);
+      input.value = "";
+      render(data);
+    });
+
+    document.getElementById("addPurchase").addEventListener("click", () => {
+      const data = loadData();
+      if (!data.partners.length) return;
+      const partnerId = purchasePartner.value;
+      const date = document.getElementById("purchaseDate").value || new Date().toISOString().slice(0, 10);
+      const qtyPanels = Number(document.getElementById("purchaseQty").value);
+      const panelWattage = Number(document.getElementById("purchaseWatt").value);
+      if (!partnerId || !qtyPanels || !panelWattage) return;
+      data.purchases.push({
+        partnerId,
+        date,
+        qtyPanels,
+        panelWattage
+      });
+      saveData(data);
+      render(data);
+    });
+
+    partnerSelect.addEventListener("change", () => {
+      render(loadData());
+    });
+
+    document.getElementById("exportData").addEventListener("click", () => {
+      const data = loadData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "solar-partner-crm.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importData").addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.partners) && Array.isArray(parsed.purchases)) {
+            saveData(parsed);
+            render(parsed);
+          }
+        } catch (err) {
+          console.error("Failed to import data", err);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("seedData").addEventListener("click", () => {
+      const seed = {
+        partners: [
+          { id: crypto.randomUUID(), name: "Aurora Solar" },
+          { id: crypto.randomUUID(), name: "BrightGrid Energy" },
+          { id: crypto.randomUUID(), name: "Sunrise Partners" }
+        ],
+        purchases: []
+      };
+
+      seed.purchases.push(
+        {
+          partnerId: seed.partners[0].id,
+          date: new Date().toISOString().slice(0, 10),
+          qtyPanels: 250,
+          panelWattage: 410
+        },
+        {
+          partnerId: seed.partners[0].id,
+          date: new Date().toISOString().slice(0, 10),
+          qtyPanels: 190,
+          panelWattage: 410
+        },
+        {
+          partnerId: seed.partners[1].id,
+          date: new Date().toISOString().slice(0, 10),
+          qtyPanels: 500,
+          panelWattage: 380
+        },
+        {
+          partnerId: seed.partners[2].id,
+          date: new Date().toISOString().slice(0, 10),
+          qtyPanels: 820,
+          panelWattage: 400
+        }
+      );
+
+      saveData(seed);
+      render(seed);
+    });
+
+    // Initialize UI
+    const initialData = loadData();
+    if (!initialData.partners.length) {
+      saveData({ ...defaultData });
+    }
+    render(loadData());
+  </script>
+</body>
+</html>
