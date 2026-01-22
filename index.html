@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -103,6 +103,14 @@
       margin-bottom: 12px;
     }
 
+    .hero {
+      padding: 30px;
+    }
+
+    .hero .stat {
+      font-size: 2.6rem;
+    }
+
     .muted {
       color: var(--muted);
     }
@@ -113,12 +121,15 @@
       margin-top: 8px;
     }
 
+    .progress-wrapper {
+      margin-top: 12px;
+    }
+
     .progress-bar {
       background: #edf0f4;
       border-radius: 999px;
       height: 14px;
       overflow: hidden;
-      margin: 16px 0 10px;
     }
 
     .progress {
@@ -129,11 +140,34 @@
       transition: width 0.3s ease;
     }
 
-    .milestones {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
+    .milestone-track {
+      position: relative;
+      height: 26px;
+      margin-top: 10px;
+    }
+
+    .milestone {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
       color: var(--muted);
+      text-align: center;
+    }
+
+    .milestone::before {
+      content: "";
+      display: block;
+      width: 2px;
+      height: 10px;
+      background: #d3d7de;
+      margin: 0 auto 4px;
+      border-radius: 2px;
+    }
+
+    .milestone.start {
+      transform: translateX(0);
+      text-align: left;
     }
 
     .tag {
@@ -160,6 +194,25 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+    }
+
+    .kpi-row {
+      display: grid;
+      gap: 14px;
+    }
+
+    .kpi {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: #fafbfc;
+    }
+
+    .kpi strong {
+      font-size: 1.2rem;
     }
 
     label {
@@ -231,12 +284,6 @@
       align-items: center;
     }
 
-    .two-col {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 24px;
-    }
-
     .empty {
       text-align: center;
       padding: 40px 20px;
@@ -249,9 +296,9 @@
 <body>
   <header>
     <div class="title">Solar Partner CRM</div>
-    <div class="subtitle">Prototype partner program dashboard & admin console.</div>
-    <div class="mode-toggle" role="tablist" aria-label="Toggle mode">
-      <button id="modeAdmin" class="active" type="button">ADMIN</button>
+    <div class="subtitle">Partner programı için prototip panel ve prim takip aracı.</div>
+    <div class="mode-toggle" role="tablist" aria-label="Mod seç">
+      <button id="modeAdmin" class="active" type="button">YÖNETİCİ</button>
       <button id="modePartner" type="button">PARTNER</button>
     </div>
   </header>
@@ -259,51 +306,64 @@
   <main>
     <section id="adminView" class="grid">
       <div class="card">
-        <h3>Add partner</h3>
+        <h3>Partner ekle</h3>
         <div class="list">
-          <label for="partnerName">Partner name</label>
+          <label for="partnerName">Partner adı</label>
           <input id="partnerName" type="text" placeholder="Bright Horizon Solar" />
-          <button class="primary" id="addPartner">Save partner</button>
+          <button class="primary" id="addPartner">Partneri kaydet</button>
         </div>
       </div>
 
       <div class="card">
-        <h3>Add purchase</h3>
+        <h3>Satın alma ekle</h3>
         <div class="list">
           <label for="purchasePartner">Partner</label>
           <select id="purchasePartner"></select>
-          <label for="purchaseDate">Date</label>
+          <label for="purchaseDate">Tarih</label>
           <input id="purchaseDate" type="date" />
-          <label for="purchaseQty">Quantity (panels)</label>
+          <label for="purchaseQty">Adet (panel)</label>
           <input id="purchaseQty" type="number" min="1" value="10" />
-          <label for="purchaseWatt">Panel wattage</label>
+          <label for="purchaseWatt">Panel watt değeri</label>
           <input id="purchaseWatt" type="number" min="200" value="400" />
-          <button class="primary" id="addPurchase">Save purchase</button>
+          <button class="primary" id="addPurchase">Satın almayı kaydet</button>
         </div>
       </div>
 
       <div class="card">
-        <h3>Partner list</h3>
+        <h3>Prim panel sevkiyatı</h3>
+        <div class="list">
+          <label for="shipmentPartner">Partner</label>
+          <select id="shipmentPartner"></select>
+          <label for="shipmentDate">Tarih</label>
+          <input id="shipmentDate" type="date" />
+          <label for="shipmentQty">Adet (panel)</label>
+          <input id="shipmentQty" type="number" min="0" step="0.01" value="5" />
+          <button class="primary" id="addShipment">Sevkiyatı kaydet</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Partner listesi</h3>
         <div id="partnerList" class="list"></div>
       </div>
 
       <div class="card">
-        <h3>Data tools</h3>
-        <p class="muted">Export everything as JSON, or restore from a backup.</p>
+        <h3>Veri araçları</h3>
+        <p class="muted">Tüm veriyi JSON olarak dışa aktarın veya yedekten geri yükleyin.</p>
         <div class="actions">
-          <button class="secondary" id="exportData">Export JSON</button>
+          <button class="secondary" id="exportData">JSON dışa aktar</button>
           <label class="secondary" style="position: relative; overflow: hidden; cursor: pointer;">
-            Import JSON
+            JSON içe aktar
             <input id="importData" type="file" accept="application/json" style="position:absolute; inset:0; opacity:0; cursor:pointer;" />
           </label>
-          <button class="secondary" id="seedData">Load sample data</button>
+          <button class="secondary" id="seedData">Örnek veri yükle</button>
         </div>
       </div>
     </section>
 
     <section id="partnerView" class="hidden">
       <div class="partner-select">
-        <label for="partnerSelect">Select partner</label>
+        <label for="partnerSelect">Partner seç</label>
         <select id="partnerSelect"></select>
       </div>
 
@@ -312,19 +372,20 @@
   </main>
 
   <script>
-    // ----- Data model helpers -----
+    // ----- Veri modeli yardımcıları -----
     const STORAGE_KEY = "solarPartnerCRM";
 
     const defaultData = {
       partners: [],
-      purchases: []
+      purchases: [],
+      shipments: []
     };
 
     const milestoneTiers = [
-      { threshold: 0, price: 0.19, label: "Starter" },
-      { threshold: 400, price: 0.185, label: "Growth" },
-      { threshold: 700, price: 0.18, label: "Accelerate" },
-      { threshold: 1000, price: 0.175, label: "Elite" }
+      { threshold: 0, price: 0.19, label: "Başlangıç" },
+      { threshold: 400, price: 0.185, label: "Gelişim" },
+      { threshold: 700, price: 0.18, label: "Hızlan" },
+      { threshold: 1000, price: 0.175, label: "Elit" }
     ];
 
     /**
@@ -345,37 +406,106 @@
     };
 
     /**
-     * Pure function: compute milestone bonus for latest purchase.
-     * When crossing a milestone, retroactively apply new price to the first N panels.
-     * Bonus panels = (discount value / new price), using last purchase wattage.
+     * Pure function: calculate total shipped bonus panels for a partner in the current year.
      */
-    const computeBonusPanels = ({ previousTotal, newTotal, purchaseQty, purchaseWatt }) => {
-      const milestones = [400, 700, 1000];
-      const crossed = milestones.find((m) => previousTotal < m && newTotal >= m);
-      if (!crossed) return 0;
-      const newTier = getTier(newTotal);
-      const oldTier = getTier(previousTotal);
-      if (!newTier || !oldTier) return 0;
-      const discountPerWatt = oldTier.price - newTier.price;
-      if (discountPerWatt <= 0) return 0;
-      const retroPanels = crossed;
-      const retroWattage = retroPanels * purchaseWatt;
-      const discountValue = retroWattage * discountPerWatt;
-      const bonusPanels = discountValue / (purchaseWatt * newTier.price);
-      return Math.floor(bonusPanels * 100) / 100;
+    const getYearlyShipments = (shipments, partnerId) => {
+      const year = new Date().getFullYear();
+      return shipments
+        .filter((s) => s.partnerId === partnerId && new Date(s.date).getFullYear() === year)
+        .reduce((sum, shipment) => sum + shipment.qtyPanels, 0);
+    };
+
+    /**
+     * Pure function: total wattage for the first N panels (weighted by purchase wattage).
+     */
+    const getTotalWattForFirstN = (purchases, targetPanels) => {
+      let remaining = targetPanels;
+      let totalWatt = 0;
+      for (const purchase of purchases) {
+        if (remaining <= 0) break;
+        const usedPanels = Math.min(purchase.qtyPanels, remaining);
+        totalWatt += usedPanels * purchase.panelWattage;
+        remaining -= usedPanels;
+      }
+      return { totalWatt, panelsCounted: targetPanels - remaining };
+    };
+
+    /**
+     * Pure function: calculate earned bonus panels based on milestone crossings.
+     */
+    const calculateBonusForTotal = (purchasesSorted, totalPanels) => {
+      const thresholds = [
+        { panels: 400, oldPrice: 0.19, newPrice: 0.185 },
+        { panels: 700, oldPrice: 0.185, newPrice: 0.18 },
+        { panels: 1000, oldPrice: 0.18, newPrice: 0.175 }
+      ];
+
+      return thresholds.reduce((sum, threshold) => {
+        if (totalPanels < threshold.panels) return sum;
+        const { totalWatt, panelsCounted } = getTotalWattForFirstN(purchasesSorted, threshold.panels);
+        if (panelsCounted < threshold.panels || totalWatt <= 0) return sum;
+        const weightedAvgWatt = totalWatt / threshold.panels;
+        const discountValue = totalWatt * (threshold.oldPrice - threshold.newPrice);
+        const bonusPanels = discountValue / (weightedAvgWatt * threshold.newPrice);
+        return sum + bonusPanels;
+      }, 0);
+    };
+
+    /**
+     * Pure function: compute total and newly earned bonus panels for the year.
+     */
+    const computeBonusSummary = (purchases, partnerId) => {
+      const year = new Date().getFullYear();
+      const purchasesYear = purchases
+        .filter((p) => p.partnerId === partnerId && new Date(p.date).getFullYear() === year)
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      if (!purchasesYear.length) {
+        return {
+          totalEarned: 0,
+          newlyEarned: 0,
+          explanation: "Bu yıl için henüz prim panel kazanımı yok."
+        };
+      }
+
+      const totalPanels = purchasesYear.reduce((sum, purchase) => sum + purchase.qtyPanels, 0);
+      const totalEarned = calculateBonusForTotal(purchasesYear, totalPanels);
+
+      const purchasesBeforeLast = purchasesYear.slice(0, -1);
+      const panelsBeforeLast = purchasesBeforeLast.reduce((sum, purchase) => sum + purchase.qtyPanels, 0);
+      const earnedBeforeLast = purchasesBeforeLast.length
+        ? calculateBonusForTotal(purchasesBeforeLast, panelsBeforeLast)
+        : 0;
+
+      const newlyEarned = Math.max(totalEarned - earnedBeforeLast, 0);
+      const explanation = totalEarned > 0
+        ? `Durum iyi. Bu yıl toplam ${totalEarned.toFixed(2)} prim panel birikti.`
+        : "Bir sonraki seviyeye yaklaştın, prim panel henüz oluşmadı.";
+
+      return {
+        totalEarned: Math.floor(totalEarned * 100) / 100,
+        newlyEarned: Math.floor(newlyEarned * 100) / 100,
+        explanation
+      };
     };
 
     /**
      * Pure function: generate partner summary used across views.
      */
-    const buildPartnerSummary = (partner, purchases) => {
-      const yearTotal = getYearlyPanels(purchases, partner.id);
+    const buildPartnerSummary = (partner, data) => {
+      const yearTotal = getYearlyPanels(data.purchases, partner.id);
       const tier = getTier(yearTotal);
+      const bonusSummary = computeBonusSummary(data.purchases, partner.id);
+      const shipped = getYearlyShipments(data.shipments, partner.id);
+      const remaining = Math.max(bonusSummary.totalEarned - shipped, 0);
       return {
         id: partner.id,
         name: partner.name,
         totalPanels: yearTotal,
-        tier
+        tier,
+        bonusSummary,
+        shipped,
+        remaining
       };
     };
 
@@ -384,7 +514,12 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return { ...defaultData };
       try {
-        return JSON.parse(raw);
+        const parsed = JSON.parse(raw);
+        return {
+          partners: Array.isArray(parsed.partners) ? parsed.partners : [],
+          purchases: Array.isArray(parsed.purchases) ? parsed.purchases : [],
+          shipments: Array.isArray(parsed.shipments) ? parsed.shipments : []
+        };
       } catch (err) {
         console.error("Failed to parse stored data", err);
         return { ...defaultData };
@@ -392,7 +527,12 @@
     };
 
     const saveData = (data) => {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      const safeData = {
+        partners: data.partners || [],
+        purchases: data.purchases || [],
+        shipments: data.shipments || []
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(safeData));
     };
 
     // ----- UI Rendering -----
@@ -401,38 +541,60 @@
     const partnerList = document.getElementById("partnerList");
     const partnerSelect = document.getElementById("partnerSelect");
     const purchasePartner = document.getElementById("purchasePartner");
+    const shipmentPartner = document.getElementById("shipmentPartner");
     const partnerDashboard = document.getElementById("partnerDashboard");
 
-    const renderPartnerOptions = (partners) => {
+    const renderPartnerOptions = (partners, selections) => {
       const options = partners
         .map((partner) => `<option value="${partner.id}">${partner.name}</option>`)
         .join("");
+
       partnerSelect.innerHTML = options;
       purchasePartner.innerHTML = options;
+      shipmentPartner.innerHTML = options;
+
+      const defaultId = partners[0] ? partners[0].id : "";
+      partnerSelect.value = selections.partnerSelect || defaultId;
+      purchasePartner.value = selections.purchasePartner || defaultId;
+      shipmentPartner.value = selections.shipmentPartner || defaultId;
     };
 
     const renderPartnerList = (data) => {
       if (!data.partners.length) {
-        partnerList.innerHTML = `<div class="empty">No partners yet. Add your first partner.</div>`;
+        partnerList.innerHTML = `<div class="empty">Henüz partner yok. İlk partnerinizi ekleyin.</div>`;
         return;
       }
       partnerList.innerHTML = data.partners
         .map((partner) => {
-          const summary = buildPartnerSummary(partner, data.purchases);
+          const summary = buildPartnerSummary(partner, data);
           return `
             <div class="list-item">
               <strong>${summary.name}</strong>
-              <span class="muted">Panels this year: ${summary.totalPanels}</span>
-              <span class="pill">${summary.tier.label} • $${summary.tier.price.toFixed(3)}/w</span>
+              <span class="muted">Yıl panel adedi: ${summary.totalPanels}</span>
+              <span class="pill">${summary.tier.label} • $${summary.tier.price.toFixed(3)}/W</span>
+              <span class="muted">Prim: ${summary.bonusSummary.totalEarned.toFixed(2)} • Sevk: ${summary.shipped.toFixed(2)} • Kalan: ${summary.remaining.toFixed(2)}</span>
             </div>
           `;
         })
         .join("");
     };
 
+    const buildNextUnlock = (yearlyTotal) => {
+      if (yearlyTotal < 400) {
+        return `400'e ${400 - yearlyTotal} panel kaldı → fiyat $0.185/W`;
+      }
+      if (yearlyTotal < 700) {
+        return `700'e ${700 - yearlyTotal} panel kaldı → fiyat $0.18/W`;
+      }
+      if (yearlyTotal < 1000) {
+        return `1000'e ${1000 - yearlyTotal} panel kaldı → fiyat $0.175/W`;
+      }
+      return "En iyi fiyat aktif: $0.175/W";
+    };
+
     const renderPartnerDashboard = (data) => {
       if (!data.partners.length) {
-        partnerDashboard.innerHTML = `<div class="empty">Add partners in admin mode to view dashboards.</div>`;
+        partnerDashboard.innerHTML = `<div class="empty">Dashboard için önce yönetici modunda partner ekleyin.</div>`;
         return;
       }
       const partnerId = partnerSelect.value;
@@ -447,61 +609,82 @@
         .filter((p) => p.partnerId === partnerId)
         .sort((a, b) => new Date(a.date) - new Date(b.date));
       const lastPurchase = partnerPurchases[partnerPurchases.length - 1];
-      const previousTotal = yearlyTotal - (lastPurchase ? lastPurchase.qtyPanels : 0);
-      const bonus = lastPurchase
-        ? computeBonusPanels({
-            previousTotal,
-            newTotal: yearlyTotal,
-            purchaseQty: lastPurchase.qtyPanels,
-            purchaseWatt: lastPurchase.panelWattage
-          })
-        : 0;
+      const bonusSummary = computeBonusSummary(data.purchases, partnerId);
+      const shipped = getYearlyShipments(data.shipments, partnerId);
+      const remaining = Math.max(bonusSummary.totalEarned - shipped, 0);
 
       partnerDashboard.innerHTML = `
-        <div class="card">
-          <h3>Total panels (this year)</h3>
+        <div class="card hero">
+          <h3>Bu yıl toplam panel</h3>
           <div class="stat">${yearlyTotal}</div>
-          <div class="progress-bar"><div class="progress" style="width:${progressPct}%"></div></div>
-          <div class="milestones">
-            <span>400</span>
-            <span>700</span>
-            <span>1000</span>
+          <p class="muted">${bonusSummary.explanation}</p>
+        </div>
+        <div class="card">
+          <h3>İlerleme ve seviye</h3>
+          <p class="muted">${tier.label} seviyesi • $${tier.price.toFixed(3)}/W</p>
+          <div class="progress-wrapper">
+            <div class="progress-bar"><div class="progress" style="width:${progressPct}%"></div></div>
+            <div class="milestone-track">
+              <span class="milestone start" style="left:0%">0</span>
+              <span class="milestone" style="left:40%">400</span>
+              <span class="milestone" style="left:70%">700</span>
+              <span class="milestone" style="left:100%">1000</span>
+            </div>
+          </div>
+          <span class="tag">${buildNextUnlock(yearlyTotal)}</span>
+        </div>
+        <div class="card">
+          <h3>Prim panel KPI</h3>
+          <div class="kpi-row">
+            <div class="kpi">
+              <span class="muted">Kazanılan</span>
+              <strong>${bonusSummary.totalEarned.toFixed(2)}</strong>
+            </div>
+            <div class="kpi">
+              <span class="muted">Sevk edilen</span>
+              <strong>${shipped.toFixed(2)}</strong>
+            </div>
+            <div class="kpi">
+              <span class="muted">Kalan</span>
+              <strong>${remaining.toFixed(2)}</strong>
+            </div>
           </div>
         </div>
         <div class="card">
-          <h3>Current tier pricing</h3>
-          <p class="muted">${tier.label} tier</p>
-          <div class="stat">$${tier.price.toFixed(3)}/w</div>
-          <span class="tag">Progress: ${yearlyTotal} panels</span>
+          <h3>Son alışverişte kazanılan prim</h3>
+          <p class="muted">Yeni alışverişte oluşan prim panel adedi.</p>
+          <div class="stat">${bonusSummary.newlyEarned.toFixed(2)}</div>
+          <p class="muted">${lastPurchase ? `${lastPurchase.panelWattage}W panel üzerinden hesaplandı.` : "Henüz satın alma yok."}</p>
         </div>
         <div class="card">
-          <h3>Newly earned bonus panels</h3>
-          <p class="muted">Calculated from the most recent purchase.</p>
-          <div class="stat">${bonus.toFixed(2)}</div>
-          <p class="muted">Bonus panels use ${lastPurchase ? lastPurchase.panelWattage : 0}W each.</p>
-        </div>
-        <div class="card">
-          <h3>Recent purchases</h3>
+          <h3>Son satın almalar</h3>
           <div class="list">
-            ${partnerPurchases
-              .slice(-4)
-              .reverse()
-              .map(
-                (purchase) => `
-                <div class="list-item">
-                  <strong>${purchase.qtyPanels} panels</strong>
-                  <span class="muted">${new Date(purchase.date).toLocaleDateString()} • ${purchase.panelWattage}W</span>
-                </div>
-              `
-              )
-              .join("")}
+            ${partnerPurchases.length
+              ? partnerPurchases
+                  .slice(-4)
+                  .reverse()
+                  .map(
+                    (purchase) => `
+                    <div class="list-item">
+                      <strong>${purchase.qtyPanels} panel</strong>
+                      <span class="muted">${new Date(purchase.date).toLocaleDateString()} • ${purchase.panelWattage}W</span>
+                    </div>
+                  `
+                  )
+                  .join("")
+              : `<div class="empty">Henüz satın alma yok.</div>`}
           </div>
         </div>
       `;
     };
 
     const render = (data) => {
-      renderPartnerOptions(data.partners);
+      const selections = {
+        partnerSelect: partnerSelect.value,
+        purchasePartner: purchasePartner.value,
+        shipmentPartner: shipmentPartner.value
+      };
+      renderPartnerOptions(data.partners, selections);
       renderPartnerList(data);
       renderPartnerDashboard(data);
     };
@@ -553,6 +736,23 @@
       render(data);
     });
 
+    document.getElementById("addShipment").addEventListener("click", () => {
+      const data = loadData();
+      if (!data.partners.length) return;
+      const partnerId = shipmentPartner.value;
+      const date = document.getElementById("shipmentDate").value || new Date().toISOString().slice(0, 10);
+      const qtyPanels = Number(document.getElementById("shipmentQty").value);
+      if (!partnerId || qtyPanels < 0) return;
+      data.shipments.push({
+        id: crypto.randomUUID(),
+        partnerId,
+        date,
+        qtyPanels
+      });
+      saveData(data);
+      render(data);
+    });
+
     partnerSelect.addEventListener("change", () => {
       render(loadData());
     });
@@ -578,8 +778,12 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (parsed && Array.isArray(parsed.partners) && Array.isArray(parsed.purchases)) {
-            saveData(parsed);
-            render(parsed);
+            saveData({
+              partners: parsed.partners,
+              purchases: parsed.purchases,
+              shipments: Array.isArray(parsed.shipments) ? parsed.shipments : []
+            });
+            render(loadData());
           }
         } catch (err) {
           console.error("Failed to import data", err);
@@ -595,7 +799,8 @@
           { id: crypto.randomUUID(), name: "BrightGrid Energy" },
           { id: crypto.randomUUID(), name: "Sunrise Partners" }
         ],
-        purchases: []
+        purchases: [],
+        shipments: []
       };
 
       seed.purchases.push(
@@ -625,14 +830,23 @@
         }
       );
 
+      seed.shipments.push(
+        {
+          id: crypto.randomUUID(),
+          partnerId: seed.partners[1].id,
+          date: new Date().toISOString().slice(0, 10),
+          qtyPanels: 8.5
+        }
+      );
+
       saveData(seed);
       render(seed);
     });
 
     // Initialize UI
     const initialData = loadData();
-    if (!initialData.partners.length) {
-      saveData({ ...defaultData });
+    if (!initialData.partners.length && !initialData.purchases.length) {
+      saveData({ ...defaultData, shipments: initialData.shipments || [] });
     }
     render(loadData());
   </script>
