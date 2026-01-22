@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Solar Partner CRM Prototype</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --text: #111214;
+      --muted: #6b6f76;
+      --border: #e3e6ea;
+      --accent: #1f6feb;
+      --accent-soft: rgba(31, 111, 235, 0.12);
+      --success: #1b8c4a;
+      --shadow: 0 12px 30px rgba(15, 20, 25, 0.08);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "SF Pro Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      padding: 40px 8vw 20px;
+    }
+
+    .title {
+      font-size: clamp(2rem, 4vw, 3.25rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .mode-toggle {
+      margin-top: 28px;
+      display: inline-flex;
+      gap: 8px;
+      background: var(--card);
+      border-radius: 999px;
+      padding: 6px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .mode-toggle button {
+      border: none;
+      background: transparent;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-toggle button.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    main {
+      padding: 0 8vw 80px;
+      display: grid;
+      gap: 28px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+    }
+
+    .hero {
+      padding: 30px;
+    }
+
+    .hero .stat {
+      font-size: 2.6rem;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .stat {
+      font-size: 2rem;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .progress-wrapper {
+      margin-top: 12px;
+    }
+
+    .progress-bar {
+      background: #edf0f4;
+      border-radius: 999px;
+      height: 14px;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #1f6feb, #62a0ff);
+      width: 0;
+      transition: width 0.3s ease;
+    }
+
+    .milestone-track {
+      position: relative;
+      height: 26px;
+      margin-top: 10px;
+    }
+
+    .milestone {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .milestone::before {
+      content: "";
+      display: block;
+      width: 2px;
+      height: 10px;
+      background: #d3d7de;
+      margin: 0 auto 4px;
+      border-radius: 2px;
+    }
+
+    .milestone.start {
+      transform: translateX(0);
+      text-align: left;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-row {
+      display: grid;
+      gap: 14px;
+    }
+
+    .kpi {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: #fafbfc;
+    }
+
+    .kpi strong {
+      font-size: 1.2rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      width: 100%;
+      background: #fff;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    button.primary:hover {
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .partner-select {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 320px;
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #eef3fa;
+      color: #1f6feb;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">Solar Partner CRM</div>
+    <div class="subtitle">Partner programı için prototip panel ve prim takip aracı.</div>
+    <div class="mode-toggle" role="tablist" aria-label="Mod seç">
+      <button id="modeAdmin" class="active" type="button">YÖNETİCİ</button>
+      <button id="modePartner" type="button">PARTNER</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="adminView" class="grid">
+      <div class="card">
+        <h3>Partner ekle</h3>
+        <div class="list">
+          <label for="partnerName">Partner adı</label>
+          <input id="partnerName" type="text" placeholder="Bright Horizon Solar" />
+          <button class="primary" id="addPartner">Partneri kaydet</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Satın alma ekle</h3>
+        <div class="list">
+          <label for="purchasePartner">Partner</label>
+          <select id="purchasePartner"></select>
+          <label for="purchaseDate">Tarih</label>
+          <input id="purchaseDate" type="date" />
+          <label for="purchaseQty">Adet (panel)</label>
+          <input id="purchaseQty" type="number" min="1" value="10" />
+          <label for="purchaseWatt">Panel watt değeri</label>
+          <input id="purchaseWatt" type="number" min="200" value="400" />
+          <button class="primary" id="addPurchase">Satın almayı kaydet</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Prim panel sevkiyatı</h3>
+        <div class="list">
+          <label for="shipmentPartner">Partner</label>
+          <select id="shipmentPartner"></select>
+          <label for="shipmentDate">Tarih</label>
+          <input id="shipmentDate" type="date" />
+          <label for="shipmentQty">Adet (panel)</label>
+          <input id="shipmentQty" type="number" min="0" step="0.01" value="5" />
+          <button class="primary" id="addShipment">Sevkiyatı kaydet</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Partner listesi</h3>
+        <div id="partnerList" class="list"></div>
+      </div>
+
+      <div class="card">
+        <h3>Veri araçları</h3>
+        <p class="muted">Tüm veriyi JSON olarak dışa aktarın veya yedekten geri yükleyin.</p>
+        <div class="actions">
+          <button class="secondary" id="exportData">JSON dışa aktar</button>
+          <label class="secondary" style="position: relative; overflow: hidden; cursor: pointer;">
+            JSON içe aktar
+            <input id="importData" type="file" accept="application/json" style="position:absolute; inset:0; opacity:0; cursor:pointer;" />
+          </label>
+          <button class="secondary" id="seedData">Örnek veri yükle</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="partnerView" class="hidden">
+      <div class="partner-select">
+        <label for="partnerSelect">Partner seç</label>
+        <select id="partnerSelect"></select>
+      </div>
+
+      <div id="partnerDashboard" class="grid"></div>
+    </section>
+  </main>
+
+  <script>
+    // ----- Veri modeli yardımcıları -----
+    const STORAGE_KEY = "solarPartnerCRM";
+
+    const defaultData = {
+      partners: [],
+      purchases: [],
+      shipments: []
+    };
+
+    const milestoneTiers = [
+      { threshold: 0, price: 0.19, label: "Başlangıç" },
+      { threshold: 400, price: 0.185, label: "Gelişim" },
+      { threshold: 700, price: 0.18, label: "Hızlan" },
+      { threshold: 1000, price: 0.175, label: "Elit" }
+    ];
+
+    /**
+     * Pure function: get tier based on total panels.
+     */
+    const getTier = (totalPanels) => {
+      return [...milestoneTiers].reverse().find((tier) => totalPanels >= tier.threshold);
+    };
+
+    /**
+     * Pure function: calculate total panels for a partner in the current year.
+     */
+    const getYearlyPanels = (purchases, partnerId) => {
+      const year = new Date().getFullYear();
+      return purchases
+        .filter((p) => p.partnerId === partnerId && new Date(p.date).getFullYear() === year)
+        .reduce((sum, purchase) => sum + purchase.qtyPanels, 0);
+    };
+
+    /**
+     * Pure function: calculate total shipped bonus panels for a partner in the current year.
+     */
+    const getYearlyShipments = (shipments, partnerId) => {
+      const year = new Date().getFullYear();
+      return shipments
+        .filter((s) => s.partnerId === partnerId && new Date(s.date).getFullYear() === year)
+        .reduce((sum, shipment) => sum + shipment.qtyPanels, 0);
+    };
+
+    /**
+     * Pure function: total wattage for the first N panels (weighted by purchase wattage).
+     */
+    const getTotalWattForFirstN = (purchases, targetPanels) => {
+      let remaining = targetPanels;
+      let totalWatt = 0;
+      for (const purchase of purchases) {
+        if (remaining <= 0) break;
+        const usedPanels = Math.min(purchase.qtyPanels, remaining);
+        totalWatt += usedPanels * purchase.panelWattage;
+        remaining -= usedPanels;
+      }
+      return { totalWatt, panelsCounted: targetPanels - remaining };
+    };
+
+    /**
+     * Pure function: calculate earned bonus panels based on milestone crossings.
+     */
+    const calculateBonusForTotal = (purchasesSorted, totalPanels) => {
+      const thresholds = [
+        { panels: 400, oldPrice: 0.19, newPrice: 0.185 },
+        { panels: 700, oldPrice: 0.185, newPrice: 0.18 },
+        { panels: 1000, oldPrice: 0.18, newPrice: 0.175 }
+      ];
+
+      return thresholds.reduce((sum, threshold) => {
+        if (totalPanels < threshold.panels) return sum;
+        const { totalWatt, panelsCounted } = getTotalWattForFirstN(purchasesSorted, threshold.panels);
+        if (panelsCounted < threshold.panels || totalWatt <= 0) return sum;
+        const weightedAvgWatt = totalWatt / threshold.panels;
+        const discountValue = totalWatt * (threshold.oldPrice - threshold.newPrice);
+        const bonusPanels = discountValue / (weightedAvgWatt * threshold.newPrice);
+        return sum + bonusPanels;
+      }, 0);
+    };
+
+    /**
+     * Pure function: compute total and newly earned bonus panels for the year.
+     */
+    const computeBonusSummary = (purchases, partnerId) => {
+      const year = new Date().getFullYear();
+      const purchasesYear = purchases
+        .filter((p) => p.partnerId === partnerId && new Date(p.date).getFullYear() === year)
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      if (!purchasesYear.length) {
+        return {
+          totalEarned: 0,
+          newlyEarned: 0,
+          explanation: "Bu yıl için henüz prim panel kazanımı yok."
+        };
+      }
+
+      const totalPanels = purchasesYear.reduce((sum, purchase) => sum + purchase.qtyPanels, 0);
+      const totalEarned = calculateBonusForTotal(purchasesYear, totalPanels);
+
+      const purchasesBeforeLast = purchasesYear.slice(0, -1);
+      const panelsBeforeLast = purchasesBeforeLast.reduce((sum, purchase) => sum + purchase.qtyPanels, 0);
+      const earnedBeforeLast = purchasesBeforeLast.length
+        ? calculateBonusForTotal(purchasesBeforeLast, panelsBeforeLast)
+        : 0;
+
+      const newlyEarned = Math.max(totalEarned - earnedBeforeLast, 0);
+      const explanation = totalEarned > 0
+        ? `Durum iyi. Bu yıl toplam ${totalEarned.toFixed(2)} prim panel birikti.`
+        : "Bir sonraki seviyeye yaklaştın, prim panel henüz oluşmadı.";
+
+      return {
+        totalEarned: Math.floor(totalEarned * 100) / 100,
+        newlyEarned: Math.floor(newlyEarned * 100) / 100,
+        explanation
+      };
+    };
+
+    /**
+     * Pure function: generate partner summary used across views.
+     */
+    const buildPartnerSummary = (partner, data) => {
+      const yearTotal = getYearlyPanels(data.purchases, partner.id);
+      const tier = getTier(yearTotal);
+      const bonusSummary = computeBonusSummary(data.purchases, partner.id);
+      const shipped = getYearlyShipments(data.shipments, partner.id);
+      const remaining = Math.max(bonusSummary.totalEarned - shipped, 0);
+      return {
+        id: partner.id,
+        name: partner.name,
+        totalPanels: yearTotal,
+        tier,
+        bonusSummary,
+        shipped,
+        remaining
+      };
+    };
+
+    // ----- Storage helpers -----
+    const loadData = () => {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...defaultData };
+      try {
+        const parsed = JSON.parse(raw);
+        return {
+          partners: Array.isArray(parsed.partners) ? parsed.partners : [],
+          purchases: Array.isArray(parsed.purchases) ? parsed.purchases : [],
+          shipments: Array.isArray(parsed.shipments) ? parsed.shipments : []
+        };
+      } catch (err) {
+        console.error("Failed to parse stored data", err);
+        return { ...defaultData };
+      }
+    };
+
+    const saveData = (data) => {
+      const safeData = {
+        partners: data.partners || [],
+        purchases: data.purchases || [],
+        shipments: data.shipments || []
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(safeData));
+    };
+
+    // ----- UI Rendering -----
+    const adminView = document.getElementById("adminView");
+    const partnerView = document.getElementById("partnerView");
+    const partnerList = document.getElementById("partnerList");
+    const partnerSelect = document.getElementById("partnerSelect");
+    const purchasePartner = document.getElementById("purchasePartner");
+    const shipmentPartner = document.getElementById("shipmentPartner");
+    const partnerDashboard = document.getElementById("partnerDashboard");
+
+    const renderPartnerOptions = (partners, selections) => {
+      const options = partners
+        .map((partner) => `<option value="${partner.id}">${partner.name}</option>`)
+        .join("");
+
+      partnerSelect.innerHTML = options;
+      purchasePartner.innerHTML = options;
+      shipmentPartner.innerHTML = options;
+
+      const defaultId = partners[0] ? partners[0].id : "";
+      partnerSelect.value = selections.partnerSelect || defaultId;
+      purchasePartner.value = selections.purchasePartner || defaultId;
+      shipmentPartner.value = selections.shipmentPartner || defaultId;
+    };
+
+    const renderPartnerList = (data) => {
+      if (!data.partners.length) {
+        partnerList.innerHTML = `<div class="empty">Henüz partner yok. İlk partnerinizi ekleyin.</div>`;
+        return;
+      }
+      partnerList.innerHTML = data.partners
+        .map((partner) => {
+          const summary = buildPartnerSummary(partner, data);
+          return `
+            <div class="list-item">
+              <strong>${summary.name}</strong>
+              <span class="muted">Yıl panel adedi: ${summary.totalPanels}</span>
+              <span class="pill">${summary.tier.label} • $${summary.tier.price.toFixed(3)}/W</span>
+              <span class="muted">Prim: ${summary.bonusSummary.totalEarned.toFixed(2)} • Sevk: ${summary.shipped.toFixed(2)} • Kalan: ${summary.remaining.toFixed(2)}</span>
+            </div>
+          `;
+        })
+        .join("");
+    };
+
+    const buildNextUnlock = (yearlyTotal) => {
+      if (yearlyTotal < 400) {
+        return `400'e ${400 - yearlyTotal} panel kaldı → fiyat $0.185/W`;
+      }
+      if (yearlyTotal < 700) {
+        return `700'e ${700 - yearlyTotal} panel kaldı → fiyat $0.18/W`;
+      }
+      if (yearlyTotal < 1000) {
+        return `1000'e ${1000 - yearlyTotal} panel kaldı → fiyat $0.175/W`;
+      }
+      return "En iyi fiyat aktif: $0.175/W";
+    };
+
+    const renderPartnerDashboard = (data) => {
+      if (!data.partners.length) {
+        partnerDashboard.innerHTML = `<div class="empty">Dashboard için önce yönetici modunda partner ekleyin.</div>`;
+        return;
+      }
+      const partnerId = partnerSelect.value;
+      const partner = data.partners.find((p) => p.id === partnerId);
+      if (!partner) return;
+
+      const yearlyTotal = getYearlyPanels(data.purchases, partnerId);
+      const tier = getTier(yearlyTotal);
+      const progressMax = 1000;
+      const progressPct = Math.min((yearlyTotal / progressMax) * 100, 100);
+      const partnerPurchases = data.purchases
+        .filter((p) => p.partnerId === partnerId)
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+      const lastPurchase = partnerPurchases[partnerPurchases.length - 1];
+      const bonusSummary = computeBonusSummary(data.purchases, partnerId);
+      const shipped = getYearlyShipments(data.shipments, partnerId);
+      const remaining = Math.max(bonusSummary.totalEarned - shipped, 0);
+
+      partnerDashboard.innerHTML = `
+        <div class="card hero">
+          <h3>Bu yıl toplam panel</h3>
+          <div class="stat">${yearlyTotal}</div>
+          <p class="muted">${bonusSummary.explanation}</p>
+        </div>
+        <div class="card">
+          <h3>İlerleme ve seviye</h3>
+          <p class="muted">${tier.label} seviyesi • $${tier.price.toFixed(3)}/W</p>
+          <div class="progress-wrapper">
+            <div class="progress-bar"><div class="progress" style="width:${progressPct}%"></div></div>
+            <div class="milestone-track">
+              <span class="milestone start" style="left:0%">0</span>
+              <span class="milestone" style="left:40%">400</span>
+              <span class="milestone" style="left:70%">700</span>
+              <span class="milestone" style="left:100%">1000</span>
+            </div>
+          </div>
+          <span class="tag">${buildNextUnlock(yearlyTotal)}</span>
+        </div>
+        <div class="card">
+          <h3>Prim panel KPI</h3>
+          <div class="kpi-row">
+            <div class="kpi">
+              <span class="muted">Kazanılan</span>
+              <strong>${bonusSummary.totalEarned.toFixed(2)}</strong>
+            </div>
+            <div class="kpi">
+              <span class="muted">Sevk edilen</span>
+              <strong>${shipped.toFixed(2)}</strong>
+            </div>
+            <div class="kpi">
+              <span class="muted">Kalan</span>
+              <strong>${remaining.toFixed(2)}</strong>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Son alışverişte kazanılan prim</h3>
+          <p class="muted">Yeni alışverişte oluşan prim panel adedi.</p>
+          <div class="stat">${bonusSummary.newlyEarned.toFixed(2)}</div>
+          <p class="muted">${lastPurchase ? `${lastPurchase.panelWattage}W panel üzerinden hesaplandı.` : "Henüz satın alma yok."}</p>
+        </div>
+        <div class="card">
+          <h3>Son satın almalar</h3>
+          <div class="list">
+            ${partnerPurchases.length
+              ? partnerPurchases
+                  .slice(-4)
+                  .reverse()
+                  .map(
+                    (purchase) => `
+                    <div class="list-item">
+                      <strong>${purchase.qtyPanels} panel</strong>
+                      <span class="muted">${new Date(purchase.date).toLocaleDateString()} • ${purchase.panelWattage}W</span>
+                    </div>
+                  `
+                  )
+                  .join("")
+              : `<div class="empty">Henüz satın alma yok.</div>`}
+          </div>
+        </div>
+      `;
+    };
+
+    const render = (data) => {
+      const selections = {
+        partnerSelect: partnerSelect.value,
+        purchasePartner: purchasePartner.value,
+        shipmentPartner: shipmentPartner.value
+      };
+      renderPartnerOptions(data.partners, selections);
+      renderPartnerList(data);
+      renderPartnerDashboard(data);
+    };
+
+    // ----- Event handlers -----
+    const modeAdmin = document.getElementById("modeAdmin");
+    const modePartner = document.getElementById("modePartner");
+
+    modeAdmin.addEventListener("click", () => {
+      modeAdmin.classList.add("active");
+      modePartner.classList.remove("active");
+      adminView.classList.remove("hidden");
+      partnerView.classList.add("hidden");
+    });
+
+    modePartner.addEventListener("click", () => {
+      modePartner.classList.add("active");
+      modeAdmin.classList.remove("active");
+      adminView.classList.add("hidden");
+      partnerView.classList.remove("hidden");
+    });
+
+    document.getElementById("addPartner").addEventListener("click", () => {
+      const input = document.getElementById("partnerName");
+      const name = input.value.trim();
+      if (!name) return;
+      const data = loadData();
+      data.partners.push({ id: crypto.randomUUID(), name });
+      saveData(data);
+      input.value = "";
+      render(data);
+    });
+
+    document.getElementById("addPurchase").addEventListener("click", () => {
+      const data = loadData();
+      if (!data.partners.length) return;
+      const partnerId = purchasePartner.value;
+      const date = document.getElementById("purchaseDate").value || new Date().toISOString().slice(0, 10);
+      const qtyPanels = Number(document.getElementById("purchaseQty").value);
+      const panelWattage = Number(document.getElementById("purchaseWatt").value);
+      if (!partnerId || !qtyPanels || !panelWattage) return;
+      data.purchases.push({
+        partnerId,
+        date,
+        qtyPanels,
+        panelWattage
+      });
+      saveData(data);
+      render(data);
+    });
+
+    document.getElementById("addShipment").addEventListener("click", () => {
+      const data = loadData();
+      if (!data.partners.length) return;
+      const partnerId = shipmentPartner.value;
+      const date = document.getElementById("shipmentDate").value || new Date().toISOString().slice(0, 10);
+      const qtyPanels = Number(document.getElementById("shipmentQty").value);
+      if (!partnerId || qtyPanels < 0) return;
+      data.shipments.push({
+        id: crypto.randomUUID(),
+        partnerId,
+        date,
+        qtyPanels
+      });
+      saveData(data);
+      render(data);
+    });
+
+    partnerSelect.addEventListener("change", () => {
+      render(loadData());
+    });
+
+    document.getElementById("exportData").addEventListener("click", () => {
+      const data = loadData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "solar-partner-crm.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importData").addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.partners) && Array.isArray(parsed.purchases)) {
+            saveData({
+              partners: parsed.partners,
+              purchases: parsed.purchases,
+              shipments: Array.isArray(parsed.shipments) ? parsed.shipments : []
+            });
+            render(loadData());
+          }
+        } catch (err) {
+          console.error("Failed to import data", err);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("seedData").addEventListener("click", () => {
+      const seed = {
+        partners: [
+          { id: crypto.randomUUID(), name: "Aurora Solar" },
+          { id: crypto.randomUUID(), name: "BrightGrid Energy" },
+          { id: crypto.randomUUID(), name: "Sunrise Partners" }
+        ],
+        purchases: [],
+        shipments: []
+      };
+
+      seed.purchases.push(
+        {
+          partnerId: seed.partners[0].id,
+          date: new Date().toISOString().slice(0, 10),
+          qtyPanels: 250,
+          panelWattage: 410
+        },
+        {
+          partnerId: seed.partners[0].id,
+          date: new Date().toISOString().slice(0, 10),
+          qtyPanels: 190,
+          panelWattage: 410
+        },
+        {
+          partnerId: seed.partners[1].id,
+          date: new Date().toISOString().slice(0, 10),
+          qtyPanels: 500,
+          panelWattage: 380
+        },
+        {
+          partnerId: seed.partners[2].id,
+          date: new Date().toISOString().slice(0, 10),
+          qtyPanels: 820,
+          panelWattage: 400
+        }
+      );
+
+      seed.shipments.push(
+        {
+          id: crypto.randomUUID(),
+          partnerId: seed.partners[1].id,
+          date: new Date().toISOString().slice(0, 10),
+          qtyPanels: 8.5
+        }
+      );
+
+      saveData(seed);
+      render(seed);
+    });
+
+    // Initialize UI
+    const initialData = loadData();
+    if (!initialData.partners.length && !initialData.purchases.length) {
+      saveData({ ...defaultData, shipments: initialData.shipments || [] });
+    }
+    render(loadData());
+  </script>
+</body>
+</html>
